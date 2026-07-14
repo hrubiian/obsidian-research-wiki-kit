@@ -8,7 +8,7 @@ project:
   name: "My Research Wiki"
   # One line describing what you study. This steers the "relevance" section the
   # AI writes for each paper — make it specific to your field.
-  focus: "the nuclear import of large CRISPR ribonucleoproteins and NLS engineering"
+  focus: "single-cell RNA-seq methods for tumor microenvironment profiling"
 
 paths:
   # Where you drop new PDFs to be ingested.

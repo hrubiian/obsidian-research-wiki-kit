@@ -85,5 +85,5 @@ Paths default to `wiki.config.yaml`; flags override. Full docs in [`docs/`](docs
 MIT — see [LICENSE](LICENSE). Contributions welcome.
 
 ---
-*Built from a real ErCas12a / nuclear-transport wiki, generalized so anyone can
-build the same for their own field.*
+*Generalized from a working research wiki so anyone can build the same for their
+own field.*
