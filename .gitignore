@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+
+# A user's local config placed in the kit root (keep wiki.config.example.yaml
+# and starter-vault/wiki.config.yaml, which are templates)
+/wiki.config.yaml
+
+# Anything a user drops while test-driving the starter vault in place
+starter-vault/Library/inbox/*.pdf
+starter-vault/Library/covers/*.png
+
+# OS / editor
+.DS_Store

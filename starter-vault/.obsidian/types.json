@@ -1,0 +1,20 @@
+{
+  "types": {
+    "tags": "tags",
+    "updated": "date",
+    "type": "text",
+    "status": "text",
+    "journal": "text",
+    "year": "number",
+    "doi": "text",
+    "publisher": "text",
+    "pub_type": "text",
+    "first_author": "text",
+    "volume": "text",
+    "issue": "text",
+    "pages": "text",
+    "issn": "multitext",
+    "open_access": "checkbox",
+    "citation_count": "number"
+  }
+}

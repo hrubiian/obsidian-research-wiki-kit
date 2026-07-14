@@ -1,0 +1,55 @@
+# How it works
+
+## The pipeline
+
+```
+PDF in Library/inbox/
+      │
+      ▼   wiki.py scaffold  (deterministic)
+   ┌──────────────────────────────────────────────┐
+   │ 1. pdfinfo/pdftotext → find DOI               │
+   │    (first pages → last page → whole document) │
+   │ 2. DOI → Crossref → journal, authors, year,   │
+   │    volume, publisher, type, ISSN, OA          │
+   │ 3. pdftoppm → page-1 cover PNG                 │
+   │ 4. write Reviews/<Author_Year_Keywords>.md    │
+   │    (frontmatter + Metadata + cover + stubs)   │
+   └──────────────────────────────────────────────┘
+      │
+      ▼   ingest-pdf-reviews skill  (per-note subagent)
+   ┌──────────────────────────────────────────────┐
+   │ read the PDF → write Abstract / Key Findings /│
+   │ Relevance / Related Pages in the house style, │
+   │ set tags, flip status: draft → complete       │
+   └──────────────────────────────────────────────┘
+      │
+      ▼
+   Bookshelf.base  →  sortable, filterable, cover-image shelf
+```
+
+## Why the split
+Scaffolding is bookkeeping — a script does it deterministically and cheaply, and
+it is safe to re-run (it dedups by DOI and by existing PDF links, so re-running
+after each new drop only processes what's new). Writing an accurate, well
+cross-linked summary needs a model that has actually read the paper — a subagent.
+Keeping them separate makes each cheap to re-run independently.
+
+## Why DOI → Crossref
+Publisher PDFs expose wildly inconsistent embedded metadata (often just the
+typesetter in `Producer`, a wrong/empty title, no journal). A paper's **DOI** is
+a stable global key that [Crossref](https://api.crossref.org) resolves to clean,
+canonical fields. So the strategy is: find the DOI *anywhere* in the file, then
+let Crossref supply the metadata. Embedded metadata is only the offline fallback.
+
+## The bookshelf (Obsidian Bases)
+`Bookshelf.base` reads every note's frontmatter and renders views:
+tables (by year, journal, publisher, article type, open-access, A–Z, drafts) and
+**cards** (`🗂 Bookshelf`, `📕 PDF shelf`) that use the `cover` property as the
+card image — a wall of first-page thumbnails. Adding a new frontmatter field +
+registering its type in `.obsidian/types.json` is all it takes to add a new
+filter column (see `skills/pdf-metadata-to-json/references/base_and_types.md`).
+
+## Relevance guardrail
+If your PDF library mirrors a multi-topic reference manager, `scaffold` works off
+the curated `paths.intake` folder, not the whole library — so unrelated papers
+never become notes. Pulling from a broader library asks you to choose first.

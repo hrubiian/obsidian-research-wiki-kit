@@ -1,0 +1,19 @@
+# This starter vault's config. Edit for your own research topic.
+project:
+  name: "My Research Wiki"
+  focus: "<one line describing what you study — steers the AI's per-paper relevance section>"
+
+paths:
+  intake: "Library/inbox"
+  reviews: "Reviews"
+  covers: "Library/covers"
+
+note:
+  relevance_section: "Relevance to {project.name}"
+  tags_hint: "4-7 topical tags in your field's vocabulary (kebab-case for phrases)"
+
+crossref:
+  mailto: ""
+
+covers:
+  width: 500

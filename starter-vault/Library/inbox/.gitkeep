@@ -1,0 +1,2 @@
+# Drop new PDFs here, then run:  python3 ../wiki.py scaffold
+# (this .gitkeep just keeps the empty folder under version control)

@@ -1,0 +1,162 @@
+filters:
+  and:
+    - file.path.startsWith("Reviews/")
+    - file.ext == "md"
+formulas:
+  shelf_date: if(note.updated, note.updated, file.mtime)
+properties:
+  file.name:
+    displayName: Paper
+  formula.shelf_date:
+    displayName: Updated
+  note.journal:
+    displayName: Journal
+  note.year:
+    displayName: Year
+  note.publisher:
+    displayName: Publisher
+  note.pub_type:
+    displayName: Article type
+  note.first_author:
+    displayName: First author
+  note.doi:
+    displayName: DOI
+  note.open_access:
+    displayName: OA
+  note.status:
+    displayName: Status
+  note.pdf:
+    displayName: PDF
+  note.cover:
+    displayName: Cover
+  note.tags:
+    displayName: Tags
+views:
+  - type: cards
+    name: 📕 PDF shelf
+    image: note.cover
+    imageFit: contain
+    cardSize: 290
+    filters:
+      and:
+        - note.cover != null
+    order:
+      - file.name
+      - year
+      - journal
+      - pdf
+    sort:
+      - property: formula.shelf_date
+        direction: DESC
+  - type: cards
+    name: 🗂 Bookshelf
+    image: note.cover
+    imageFit: contain
+    cardSize: 290
+    order:
+      - file.name
+      - year
+      - journal
+      - pdf
+      - tags
+    sort:
+      - property: formula.shelf_date
+        direction: DESC
+  - type: table
+    name: 📚 Shelf — newest first
+    order:
+      - file.name
+      - year
+      - journal
+      - pub_type
+      - publisher
+      - formula.shelf_date
+      - tags
+    sort:
+      - property: formula.shelf_date
+        direction: DESC
+  - type: table
+    name: 🗓 By year
+    order:
+      - file.name
+      - year
+      - journal
+      - tags
+    sort:
+      - property: year
+        direction: DESC
+      - property: file.name
+        direction: ASC
+  - type: table
+    name: 📰 By journal
+    order:
+      - file.name
+      - journal
+      - year
+      - tags
+    sort:
+      - property: journal
+        direction: ASC
+      - property: year
+        direction: DESC
+  - type: table
+    name: 📄 By article type
+    order:
+      - file.name
+      - pub_type
+      - year
+      - journal
+      - publisher
+    sort:
+      - property: pub_type
+        direction: ASC
+      - property: year
+        direction: DESC
+  - type: table
+    name: 🏢 By publisher
+    order:
+      - file.name
+      - publisher
+      - journal
+      - year
+    sort:
+      - property: publisher
+        direction: ASC
+      - property: year
+        direction: DESC
+  - type: table
+    name: 🔓 Open access
+    filters:
+      and:
+        - note.open_access == true
+    order:
+      - file.name
+      - year
+      - journal
+      - publisher
+    sort:
+      - property: year
+        direction: DESC
+  - type: table
+    name: 🚧 Drafts (need filling)
+    filters:
+      and:
+        - note.status == "draft"
+    order:
+      - file.name
+      - year
+      - journal
+      - pdf
+    sort:
+      - property: formula.shelf_date
+        direction: DESC
+  - type: table
+    name: 🧭 A–Z
+    order:
+      - file.name
+      - year
+      - journal
+      - tags
+    sort:
+      - property: file.name
+        direction: ASC

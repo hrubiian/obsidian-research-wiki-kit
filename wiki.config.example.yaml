@@ -1,0 +1,34 @@
+# wiki.config.yaml — copy this file to `wiki.config.yaml` and edit for your topic.
+# Everything topic-specific lives here; wiki.py and the skills read it.
+# The config format is a simple key: value subset of YAML (nested maps, scalar
+# leaves) — no lists needed.
+
+project:
+  # Your wiki's name. Used in note headings and the AI fill-prompt.
+  name: "My Research Wiki"
+  # One line describing what you study. This steers the "relevance" section the
+  # AI writes for each paper — make it specific to your field.
+  focus: "the nuclear import of large CRISPR ribonucleoproteins and NLS engineering"
+
+paths:
+  # Where you drop new PDFs to be ingested.
+  intake: "Library/inbox"
+  # Where source-summary notes are created.
+  reviews: "Reviews"
+  # Where first-page cover images are written.
+  covers: "Library/covers"
+
+note:
+  # Heading for the per-paper "why this matters to me" section. You can reference
+  # {project.name} and it will be substituted (e.g. "Relevance to My Research Wiki").
+  relevance_section: "Relevance to {project.name}"
+  # Guidance shown to the AI when choosing tags.
+  tags_hint: "4-7 topical tags in your field's vocabulary (kebab-case for phrases)"
+
+crossref:
+  # Optional. Adding your email opts you into Crossref's faster "polite pool".
+  mailto: ""
+
+covers:
+  # Cover image width in pixels (page-1 thumbnails for the Base card view).
+  width: 500
