@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0] — 2026-07-14
+Reshaped around the LLM-wiki pattern (the project's actual center of gravity).
+- Added `starter-vault/CLAUDE.md` — the generalized **schema** that configures the
+  LLM as a disciplined wiki maintainer: three-layer architecture (raw sources /
+  wiki / schema) and the **ingest / query / lint** workflows, with synthesis-page
+  conventions so ingestion feeds a compounding synthesis, not just per-paper notes.
+- Added `Synthesis/` layer to the starter vault (concept/topic pages that compound
+  across sources) with an example page; `index.md` now catalogs both layers.
+- New `docs/the-llm-wiki-pattern.md` — explains the pattern and **credits Andrej
+  Karpathy** (links the original gist; his file is not bundled).
+- README repositioned to lead with the pattern; added a Credits & prior-art section.
+
 ## [0.1.0] — 2026-07-14
 Initial release.
 - `wiki.py` single-file CLI: `extract` (DOI → Crossref metadata), `apply`

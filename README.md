@@ -1,30 +1,33 @@
 # Obsidian Research Wiki Kit
 
-Turn a folder of PDFs into a metadata-rich, cross-linked, **visually browsable**
-research literature wiki in [Obsidian](https://obsidian.md) — for **any** field.
+A research-literature instantiation of **[Andrej Karpathy's LLM-wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)** —
+an LLM that *builds and maintains* a persistent, cross-linked knowledge wiki for
+you — extended with PDF ingestion, automatic metadata, and a visual bookshelf.
 
-Drop PDFs → get one note per paper with clean bibliographic frontmatter (from
-[Crossref](https://www.crossref.org/)), a first-page cover thumbnail, and an
-AI-written summary — all surfaced as a sortable, filterable **bookshelf**
-powered by Obsidian [Bases](https://help.obsidian.md/bases).
+Instead of RAG (retrieve chunks, answer, forget), the LLM reads each source and
+**integrates it into a compounding synthesis**: per-paper notes *and* concept
+pages that cross-reference each other, flag contradictions, and stay current as
+you add sources. You curate and ask questions; the LLM does the reading,
+summarizing, cross-referencing, and bookkeeping.
+
+> "Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase." — Karpathy
+
+This kit adds the parts the abstract pattern leaves to you: drop a PDF and get a
+note with clean bibliographic frontmatter (from [Crossref](https://www.crossref.org/)),
+a first-page **cover thumbnail**, and an AI-written summary — all surfaced as a
+sortable, filterable **bookshelf** ([Obsidian Bases](https://help.obsidian.md/bases)) —
+for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](docs/the-llm-wiki-pattern.md).
 
 ![the PDF shelf: a wall of first-page cover thumbnails]  <!-- add a screenshot here -->
-
-## Why
-
-Reference managers store PDFs; they don't help you *think* across papers. This
-kit builds a wiki where every paper is a linkable note with structured metadata
-and a written "why this matters to me" section, and where a Base view turns the
-whole collection into a cover-image bookshelf you can sort by year, journal,
-publisher, article type, or open-access status.
 
 ## What's in the box
 
 | Piece | What it does |
 |---|---|
-| **`wiki.py`** | Single-file, **stdlib-only** CLI: `extract` metadata, `apply` it to notes, `scaffold` draft notes, render `covers`. |
-| **`skills/`** | Two [Claude Code](https://claude.com/claude-code) skills — `pdf-metadata-to-json` and `ingest-pdf-reviews` — for AI-driven, end-to-end ingestion. Optional. |
-| **`starter-vault/`** | A ready-to-open Obsidian vault: Bases enabled, property types seeded, the `Bookshelf.base` (10 views incl. the 📕 PDF shelf), and an example note. |
+| **`starter-vault/CLAUDE.md`** | The **schema** — configures the LLM as a disciplined wiki maintainer (three-layer architecture + ingest/query/lint workflows + synthesis-page conventions). This is the heart of the LLM-wiki pattern. |
+| **`wiki.py`** | Single-file, **stdlib-only** CLI: `extract` metadata (DOI→Crossref), `apply` it to notes, `scaffold` draft notes, render `covers`. |
+| **`skills/`** | Two [Claude Code](https://claude.com/claude-code) skills — `pdf-metadata-to-json` and `ingest-pdf-reviews` — for AI-driven, end-to-end ingestion (scaffold → read the PDF → write the summary → weave into the synthesis). |
+| **`starter-vault/`** | A ready-to-open Obsidian vault: `CLAUDE.md` schema, `Reviews/` (source summaries) + `Synthesis/` (concept pages), `index.md`/`log.md`, Bases enabled, and `Bookshelf.base` (10 views incl. the 📕 PDF shelf). |
 | **`wiki.config.yaml`** | One file for everything topic-specific (project name, focus, folders). |
 
 ## Requirements
@@ -78,12 +81,25 @@ python3 wiki.py covers   [<pdf|dir>]
 Paths default to `wiki.config.yaml`; flags override. Full docs in [`docs/`](docs/).
 
 ## Docs
-- [Quickstart](docs/quickstart.md) · [Configuration](docs/configuration.md) ·
+- [The LLM-wiki pattern](docs/the-llm-wiki-pattern.md) (start here) ·
+  [Quickstart](docs/quickstart.md) · [Configuration](docs/configuration.md) ·
   [How it works](docs/how-it-works.md) · [Customizing for your topic](docs/customizing-for-your-topic.md)
+
+## Credits & prior art
+
+The **LLM-wiki pattern** is [Andrej Karpathy's](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f) —
+this repo is one concrete, research-focused instantiation of it (his file is not
+bundled here; read it at the link). Other instantiations worth a look:
+[NicholasSpisak/second-brain](https://github.com/NicholasSpisak/second-brain)
+(generic "second brain") and various community guides. This kit's niche is the
+research-literature specialization: PDF metadata, cover thumbnails, and the Bases
+bookshelf. Adjacent tools that solve *pieces* of this differently include the
+Obsidian [Zotero Integration](https://github.com/mgmeyers/obsidian-zotero-integration)
+and [obsidian-bookshelf](https://github.com/dsebastien/obsidian-bookshelf) plugins.
 
 ## License
 MIT — see [LICENSE](LICENSE). Contributions welcome.
 
 ---
-*Generalized from a working research wiki so anyone can build the same for their
-own field.*
+*Karpathy's LLM-wiki pattern, specialized for research literature — so anyone can
+build a compounding, browsable knowledge wiki for their own field.*

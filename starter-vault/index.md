@@ -1,15 +1,20 @@
 # Index
 
-The catalog for this wiki. Grows as you ingest papers.
+The content catalog for this wiki — read it first when answering a query, then
+drill into the relevant pages. The LLM updates it on every ingest.
 
-**Total notes:** 1 (the example) · **Last updated:** on first ingest
+**Sources:** 0 · **Pages:** 2 (examples) · **Last updated:** on first ingest
 
-## Bookshelf
+See `CLAUDE.md` for how this wiki is maintained, and open `Bookshelf.base` for the
+sortable, cover-image shelf of source summaries.
 
-Open **`Bookshelf.base`** for the sortable/filterable shelf of every paper —
-including the **📕 PDF shelf** cards view with first-page cover thumbnails.
+## Synthesis (concept / topic pages that compound across sources)
 
-## Source Summaries
+| Page | Summary |
+|------|---------|
+| [[Example_Concept_Page]] | example synthesis page — delete once you have real content |
+
+## Source Summaries (one per paper)
 
 | Paper | Journal | Key topic |
 |-------|---------|-----------|
@@ -17,6 +22,6 @@ including the **📕 PDF shelf** cards view with first-page cover thumbnails.
 
 ## Meta
 
-- [[index]] — this file
+- `CLAUDE.md` — the schema (how the wiki is maintained)
 - [[log]] — chronological operation log
-- `Bookshelf.base` — the visual bookshelf (Obsidian Base)
+- `Bookshelf.base` — the visual bookshelf

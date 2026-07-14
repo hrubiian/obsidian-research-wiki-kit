@@ -23,9 +23,21 @@ PDF in Library/inbox/
    │ set tags, flip status: draft → complete       │
    └──────────────────────────────────────────────┘
       │
+      ▼   the LLM (per CLAUDE.md) — this is the LLM-wiki part
+   ┌──────────────────────────────────────────────┐
+   │ weave the source into the SYNTHESIS: update   │
+   │ Synthesis/ concept pages, flag contradictions,│
+   │ add cross-references, update index.md + log.md│
+   └──────────────────────────────────────────────┘
+      │
       ▼
    Bookshelf.base  →  sortable, filterable, cover-image shelf
 ```
+
+The per-paper note is only step one. What makes this a **wiki** and not a folder
+of summaries is the last step: the LLM integrates each source into the compounding
+`Synthesis/` pages, per the workflows in `CLAUDE.md`. See
+[the LLM-wiki pattern](the-llm-wiki-pattern.md).
 
 ## Why the split
 Scaffolding is bookkeeping — a script does it deterministically and cheaply, and

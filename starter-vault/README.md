@@ -1,13 +1,17 @@
 # Starter vault
 
-Open **this folder** as a vault in Obsidian (Open folder as vault). It ships with:
+Open **this folder** as a vault in Obsidian (Open folder as vault). It's a ready
+instantiation of the [LLM-wiki pattern](../docs/the-llm-wiki-pattern.md). It ships with:
 
+- `CLAUDE.md` — **the schema**: configures your LLM agent as the wiki's maintainer
+  (three layers + ingest/query/lint workflows). Point Claude Code / Codex at this vault.
+- `Reviews/` — source-summary notes (one per paper); `Synthesis/` — concept pages
+  that compound across sources. One example in each to delete.
+- `Library/inbox/` — drop new PDFs here; `Library/covers/` — generated cover images.
 - `Bookshelf.base` — the visual bookshelf (needs the core **Bases** plugin, Obsidian 1.9+).
 - `.obsidian/` — Bases enabled and note property types pre-registered.
-- `Reviews/` — where source-summary notes live (one example note to delete).
-- `Library/inbox/` — drop new PDFs here; `Library/covers/` — generated cover images.
 - `wiki.config.yaml` — edit `project.name` and `project.focus` for your topic.
-- `index.md`, `log.md` — catalog and operation log.
+- `index.md`, `log.md` — content catalog and operation log.
 
 ## First ingest
 
