@@ -26,7 +26,7 @@ for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](doc
 | Piece | What it does |
 |---|---|
 | **`starter-vault/AGENTS.md`** | The **schema** — configures your LLM agent as a disciplined wiki maintainer (three-layer architecture + ingest/query/lint workflows + synthesis-page conventions). The cross-agent standard; `CLAUDE.md`/`GEMINI.md` point to it. This is the heart of the LLM-wiki pattern. |
-| **`wiki.py`** | Single-file, **stdlib-only** CLI, agent-agnostic: `init` a vault, `extract` metadata (DOI→Crossref), `apply` it to notes, `scaffold` draft notes, render `covers`. |
+| **`wiki.py`** | Single-file, **stdlib-only** CLI, agent-agnostic: `init` a vault, `extract` metadata (DOI→Crossref + OpenAlex topics/OA/citations), `apply` it to notes, `scaffold` draft notes, render `covers`. |
 | **`skills/`** | Two [Claude Code](https://claude.com/claude-code) skills — `pdf-metadata-to-json` and `ingest-pdf-reviews` — that package the ingestion workflow for a one-line trigger. Optional; other agents follow `AGENTS.md` directly. |
 | **`starter-vault/`** | A ready-to-open Obsidian vault: `AGENTS.md` schema (+ `CLAUDE.md`/`GEMINI.md` pointers), `Reviews/` (source summaries) + `Synthesis/` (concept pages), `index.md`/`log.md`, Bases enabled, and `Bookshelf.base` (10 views incl. the 📕 PDF shelf). |
 | **`wiki.config.yaml`** | One file for everything topic-specific (project name, focus, folders). |

@@ -23,6 +23,12 @@ properties:
     displayName: DOI
   note.open_access:
     displayName: OA
+  note.oa_status:
+    displayName: OA status
+  note.field:
+    displayName: Field
+  note.topics:
+    displayName: Topics
   note.status:
     displayName: Status
   note.pdf:
@@ -68,12 +74,25 @@ views:
       - file.name
       - year
       - journal
+      - field
       - pub_type
-      - publisher
       - formula.shelf_date
       - tags
     sort:
       - property: formula.shelf_date
+        direction: DESC
+  - type: table
+    name: 🧬 By field
+    order:
+      - file.name
+      - field
+      - topics
+      - year
+      - journal
+    sort:
+      - property: field
+        direction: ASC
+      - property: year
         direction: DESC
   - type: table
     name: 🗓 By year

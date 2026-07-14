@@ -17,12 +17,14 @@ from __future__ import annotations
 import argparse, datetime, json, os, re, shutil, subprocess, sys
 import urllib.request, urllib.error, urllib.parse
 
-__version__ = "0.3.0"
+__version__ = "0.5.0"
 TODAY = datetime.date.today().isoformat()
 CROSSREF = "https://api.crossref.org/works/"
+OPENALEX = "https://api.openalex.org/works/doi:"
 DOI_RE = re.compile(r"10\.\d{4,9}/[-._;()/:A-Za-z0-9]+")
 MERGE_FIELDS = ["journal", "year", "doi", "publisher", "pub_type", "first_author",
-                "volume", "issue", "pages", "issn", "open_access"]
+                "volume", "issue", "pages", "issn", "field", "topics",
+                "open_access", "oa_status"]
 STOPWORDS = {"the", "a", "an", "of", "for", "and", "in", "on", "to", "with", "via",
              "using", "by", "into", "from", "as", "at", "is", "are", "based", "novel"}
 
@@ -159,6 +161,21 @@ def crossref(doi: str, mailto: str = "") -> dict | None:
         return None
 
 
+def openalex(doi: str, mailto: str = "") -> dict | None:
+    """Fetch the OpenAlex Work for a DOI. Free, no key; `mailto` opts into the
+    faster polite pool. Returns the work dict, or None on any failure."""
+    url = OPENALEX + urllib.parse.quote(doi)
+    if mailto:
+        url += "?mailto=" + urllib.parse.quote(mailto)
+    ua = "obsidian-research-wiki-kit/1.0 (+https://github.com/hrubiian/obsidian-research-wiki-kit)"
+    req = urllib.request.Request(url, headers={"User-Agent": ua})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return json.load(r)
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, ValueError):
+        return None
+
+
 def _year(msg: dict):
     for key in ("published", "issued", "published-print", "published-online", "created"):
         parts = (msg.get(key) or {}).get("date-parts") or []
@@ -167,11 +184,30 @@ def _year(msg: dict):
     return None
 
 
-def normalize(pdf: str, em: dict, doi: str | None, msg: dict | None) -> dict:
+def _merge_openalex(r: dict, work: dict) -> None:
+    """Fill topic/field/OA/citation fields that Crossref does poorly, from an
+    OpenAlex Work. Bibliographic fields (journal, volume, …) stay from Crossref."""
+    pt = work.get("primary_topic") or {}
+    subfield = (pt.get("subfield") or {}).get("display_name")
+    field = (pt.get("field") or {}).get("display_name")
+    r["field"] = subfield or field or r.get("field")
+    r["topics"] = [t.get("display_name") for t in (work.get("topics") or [])[:3] if t.get("display_name")]
+    oa = work.get("open_access") or {}
+    if "is_oa" in oa:
+        r["open_access"] = bool(oa["is_oa"]) or None
+    r["oa_status"] = oa.get("oa_status")
+    if work.get("cited_by_count") is not None:
+        r["citation_count"] = work["cited_by_count"]
+    r["source"] = "crossref+openalex" if r["source"] == "crossref" else "openalex"
+
+
+def normalize(pdf: str, em: dict, doi: str | None, msg: dict | None,
+              work: dict | None = None) -> dict:
     r = {"file": pdf, "doi": doi, "title": None, "authors": [], "first_author": None,
          "journal": None, "year": None, "volume": None, "issue": None, "pages": None,
-         "publisher": None, "pub_type": None, "issn": [], "field": None, "url": None,
-         "open_access": None, "citation_count": None, "source": "none"}
+         "publisher": None, "pub_type": None, "issn": [], "field": None, "topics": [],
+         "url": None, "open_access": None, "oa_status": None, "citation_count": None,
+         "source": "none"}
     if msg:
         r["source"] = "crossref"
         r["title"] = (msg.get("title") or [None])[0]
@@ -193,15 +229,18 @@ def normalize(pdf: str, em: dict, doi: str | None, msg: dict | None) -> dict:
             r["authors"] = [a.strip() for a in re.split(r";|,| and ", em["author"]) if a.strip()]
         if doi:
             r["url"] = f"https://doi.org/{doi}"
+    if work:
+        _merge_openalex(r, work)
     r["first_author"] = r["authors"][0] if r["authors"] else None
     return r
 
 
-def extract_one(pdf: str, use_crossref: bool, mailto: str = "") -> dict:
+def extract_one(pdf: str, use_crossref: bool, mailto: str = "", use_openalex: bool = True) -> dict:
     em = embedded(pdf)
     doi = find_doi(pdf, em)
     msg = crossref(doi, mailto) if (use_crossref and doi) else None
-    return normalize(pdf, em, doi, msg)
+    work = openalex(doi, mailto) if (use_crossref and use_openalex and doi) else None
+    return normalize(pdf, em, doi, msg, work)
 
 
 def iter_pdfs(path: str):
@@ -230,7 +269,10 @@ def yaml_scalar(v) -> str:
     if isinstance(v, (int, float)):
         return str(v)
     if isinstance(v, list):
-        return "[" + ", ".join(str(x) for x in v) + "]"
+        def item(x):
+            s = str(x)
+            return '"' + s.replace('"', '\\"') + '"' if re.search(r'[:#\[\]{}",]', s) else s
+        return "[" + ", ".join(item(x) for x in v) + "]"
     s = str(v)
     return '"' + s.replace('"', '\\"') + '"' if re.search(r'[:#\[\]{}",]|^\s|\s$', s) else s
 
@@ -350,7 +392,7 @@ def scaffold_body(cfg: dict, rec: dict, pdf_link: str, cover: str | None) -> str
 
 
 def scaffold(cfg: dict, path: str, reviews_dir: str, covers_dir: str, use_crossref: bool,
-             make_cover: bool, dry: bool) -> list[dict]:
+             make_cover: bool, dry: bool, use_openalex: bool = True) -> list[dict]:
     dois = covered_dois(reviews_dir)
     linked = "\n".join(open(f, encoding="utf-8", errors="ignore").read() for f in glob_md(reviews_dir)).lower()
     existing = {f.lower() for f in os.listdir(reviews_dir)}
@@ -360,7 +402,7 @@ def scaffold(cfg: dict, path: str, reviews_dir: str, covers_dir: str, use_crossr
         if base.lower() in linked:
             print(f"· skip (already linked): {base}")
             continue
-        rec = extract_one(pdf, use_crossref, cfg["crossref"].get("mailto", ""))
+        rec = extract_one(pdf, use_crossref, cfg["crossref"].get("mailto", ""), use_openalex)
         doi = (rec.get("doi") or "").lower()
         if doi and doi in dois:
             print(f"· skip (DOI already reviewed): {base}")
@@ -418,6 +460,7 @@ def main():
     ex = sub.add_parser("extract", help="PDF(s) -> metadata JSON")
     ex.add_argument("path", nargs="?", help="PDF or folder (default: config paths.intake)")
     ex.add_argument("--out"); ex.add_argument("--no-crossref", action="store_true")
+    ex.add_argument("--no-openalex", action="store_true", help="skip OpenAlex topic/OA/citation enrichment")
 
     ap_ = sub.add_parser("apply", help="merge metadata JSON into note frontmatter")
     ap_.add_argument("json"); ap_.add_argument("--reviews-dir")
@@ -427,6 +470,7 @@ def main():
     sc = sub.add_parser("scaffold", help="create draft notes (+covers) for new PDFs")
     sc.add_argument("path", nargs="?"); sc.add_argument("--reviews-dir"); sc.add_argument("--covers-dir")
     sc.add_argument("--no-crossref", action="store_true"); sc.add_argument("--no-cover", action="store_true")
+    sc.add_argument("--no-openalex", action="store_true")
     sc.add_argument("--dry-run", action="store_true"); sc.add_argument("--emit")
 
     cv = sub.add_parser("covers", help="render page-1 cover images")
@@ -442,7 +486,8 @@ def main():
 
     if args.cmd == "extract":
         path = args.path or cfg["paths"]["intake"]
-        recs = [extract_one(p, not args.no_crossref, cfg["crossref"].get("mailto", "")) for p in iter_pdfs(path)]
+        recs = [extract_one(p, not args.no_crossref, cfg["crossref"].get("mailto", ""),
+                            not args.no_openalex) for p in iter_pdfs(path)]
         out = recs if (len(recs) != 1 or os.path.isdir(path)) else recs[0]
         blob = json.dumps(out, indent=2, ensure_ascii=False)
         if args.out:
@@ -468,7 +513,8 @@ def main():
         reviews = args.reviews_dir or cfg["paths"]["reviews"]
         covers = args.covers_dir or cfg["paths"]["covers"]
         os.makedirs(reviews, exist_ok=True)
-        drafts = scaffold(cfg, path, reviews, covers, not args.no_crossref, not args.no_cover, args.dry_run)
+        drafts = scaffold(cfg, path, reviews, covers, not args.no_crossref, not args.no_cover,
+                          args.dry_run, not args.no_openalex)
         print(f"\n{len(drafts)} draft note(s) {'would be ' if args.dry_run else ''}created", file=sys.stderr)
         if args.emit and not args.dry_run:
             slim = [{"note": d["_note"], "pdf": d["file"], "doi": d.get("doi"), "title": d.get("title")} for d in drafts]

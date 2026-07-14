@@ -19,7 +19,7 @@ note:
   tags_hint: "4-7 topical tags in your field's vocabulary"
 
 crossref:
-  mailto: ""                    # optional: your email → Crossref "polite pool"
+  mailto: ""                    # optional: your email → Crossref & OpenAlex "polite pools"
 
 covers:
   width: 500                    # cover thumbnail width in px

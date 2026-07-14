@@ -78,6 +78,8 @@ def test_yaml_scalar_quoting():
     assert wiki.yaml_scalar(2024) == "2024"
     assert wiki.yaml_scalar(True) == "true"
     assert wiki.yaml_scalar(["a", "b"]) == "[a, b]"
+    # list items containing YAML-special chars get quoted
+    assert wiki.yaml_scalar(["a", "b, c"]) == '[a, "b, c"]'
 
 
 # ---- Crossref normalization --------------------------------------------------
@@ -108,6 +110,35 @@ def test_normalize_offline_fallback():
     assert rec["source"] == "pdfinfo"
     assert rec["title"] == "Embedded Title"
     assert rec["journal"] is None
+
+
+def test_normalize_merges_openalex_over_crossref():
+    msg = {"container-title": ["J"], "type": "journal-article", "is-referenced-by-count": 2}
+    work = {
+        "primary_topic": {"subfield": {"display_name": "Molecular Biology"},
+                          "field": {"display_name": "Biochem"}},
+        "topics": [{"display_name": f"T{i}"} for i in range(4)],
+        "open_access": {"is_oa": True, "oa_status": "gold"},
+        "cited_by_count": 42,
+    }
+    rec = wiki.normalize("f.pdf", {}, "10.1/x", msg, work)
+    assert rec["journal"] == "J"                      # bibliographic stays from Crossref
+    assert rec["field"] == "Molecular Biology"        # subfield preferred
+    assert rec["topics"] == ["T0", "T1", "T2"]        # top 3 only
+    assert rec["oa_status"] == "gold"
+    assert rec["open_access"] is True
+    assert rec["citation_count"] == 42                # OpenAlex overrides Crossref's 2
+    assert rec["source"] == "crossref+openalex"
+
+
+def test_normalize_openalex_field_fallback_and_not_oa():
+    work = {"primary_topic": {"field": {"display_name": "Physics"}}, "topics": [],
+            "open_access": {"is_oa": False, "oa_status": "closed"}, "cited_by_count": 0}
+    rec = wiki.normalize("f.pdf", {}, "10.1/x", None, work)   # no Crossref message
+    assert rec["field"] == "Physics"                  # falls back to field when no subfield
+    assert rec["open_access"] is None                 # not OA -> None (absence, not "closed")
+    assert rec["oa_status"] == "closed"
+    assert rec["source"] == "openalex"
 
 
 # ---- frontmatter merge (no-clobber, dry-run) --------------------------------

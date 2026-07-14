@@ -14,7 +14,10 @@
     "issue": "text",
     "pages": "text",
     "issn": "multitext",
+    "field": "text",
+    "topics": "multitext",
     "open_access": "checkbox",
+    "oa_status": "text",
     "citation_count": "number"
   }
 }

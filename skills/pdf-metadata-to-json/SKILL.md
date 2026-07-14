@@ -2,7 +2,8 @@
 name: pdf-metadata-to-json
 description: >-
   Extract bibliographic metadata (journal, authors, year, DOI, volume, issue,
-  pages, publisher, type, ISSN, open-access) from PDF files into JSON, and
+  pages, publisher, type, ISSN) plus topics/field, open-access status, and
+  citation count (via Crossref + OpenAlex) from PDF files into JSON, and
   optionally merge it into Obsidian note frontmatter to enrich a research wiki's
   Base (bookshelf). Use whenever the user wants to parse/extract metadata from
   PDFs, populate/backfill note frontmatter properties from PDFs, look up a
@@ -22,7 +23,7 @@ paper's **DOI** resolves via the free Crossref API to clean, canonical fields.
 
 ## Requirements
 - `pdfinfo`, `pdftotext` (poppler-utils) on PATH.
-- Network access to `api.crossref.org` (degrades gracefully offline).
+- Network access to `api.crossref.org` and `api.openalex.org` (degrades gracefully offline).
 - Topic settings come from `wiki.config.yaml` in the vault.
 
 ## Workflow
@@ -54,14 +55,17 @@ Adding frontmatter keys doesn't auto-show them. Register the type in
 ## Output schema
 Full field-by-field notes in `references/crossref_fields.md`. Key fields:
 `doi, title, authors, first_author, journal, year, volume, issue, pages,
-publisher, pub_type` (journal-article vs posted-content/preprint), `issn,
-open_access, citation_count, source`.
+publisher, pub_type` (journal-article vs posted-content/preprint), `issn` — plus,
+from OpenAlex: `field, topics, open_access, oa_status, citation_count`, and `source`.
 
 ## How extraction works
 1. Embedded Info dict (`pdfinfo`) — cheap DOI/title source.
 2. DOI search widened progressively: first pages → **last page** (some journals
    print the DOI only in the article-info footer) → whole document.
-3. Crossref enrichment if a DOI resolved and the network is up.
+3. **Crossref** enrichment (bibliographic fields) if a DOI resolved and the network is up.
+4. **OpenAlex** enrichment (topics/`field`, open-access status, citation count) —
+   fills what Crossref leaves empty; never overwrites bibliographic fields. Skip
+   with `--no-openalex`.
 
 ## Edge cases
 - **No DOI / offline** → `source` is `pdfinfo`/`none`; only embedded Title/Author.

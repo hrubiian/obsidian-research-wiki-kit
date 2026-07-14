@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0] — 2026-07-15
+OpenAlex enrichment.
+- After Crossref, `extract`/`scaffold` also query [OpenAlex](https://openalex.org)
+  (free, no key) by DOI to fill fields Crossref does poorly: **`field`** (from
+  `primary_topic` subfield/field), **`topics`** (top 3), a reliable
+  **`open_access`** flag + **`oa_status`** (gold/green/hybrid/…), and an up-to-date
+  **`citation_count`**. Crossref keeps ownership of the bibliographic fields;
+  OpenAlex never overwrites them. Opt out with `--no-openalex`.
+- `source` now records provenance: `crossref+openalex` / `crossref` / `openalex` / …
+- Starter vault: registered `field`/`topics`/`oa_status` types; added `field` to the
+  main shelf and a new **🧬 By field** view. `crossref.mailto` now also opts into
+  OpenAlex's polite pool. New tests for the OpenAlex merge + list-item YAML quoting.
+
 ## [0.4.0] — 2026-07-15
 Reliability & onboarding (Tier 1).
 - **`wiki init <path>`** — scaffold a new vault (starter template + CLI) in one
