@@ -98,6 +98,9 @@ bookshelf. Adjacent tools that solve *pieces* of this differently include the
 Obsidian [Zotero Integration](https://github.com/mgmeyers/obsidian-zotero-integration)
 and [obsidian-bookshelf](https://github.com/dsebastien/obsidian-bookshelf) plugins.
 
+## Contact
+nazariihrubiian@gmail.com
+
 ## License
 MIT — see [LICENSE](LICENSE). Contributions welcome.
 
