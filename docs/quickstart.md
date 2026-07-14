@@ -8,9 +8,9 @@
 Check: `pdfinfo -v` should print a version.
 
 ## 2. Create your vault
+From the cloned repo, `init` copies the starter template + the CLI into a new folder:
 ```bash
-cp -r starter-vault ~/my-wiki
-cp wiki.py ~/my-wiki/
+python3 wiki.py init ~/my-wiki
 cd ~/my-wiki
 ```
 

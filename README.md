@@ -1,5 +1,8 @@
 # Obsidian Research Wiki Kit
 
+[![CI](https://github.com/hrubiian/obsidian-research-wiki-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/hrubiian/obsidian-research-wiki-kit/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A research-literature instantiation of **[Andrej Karpathy's LLM-wiki pattern](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)** —
 an LLM that *builds and maintains* a persistent, cross-linked knowledge wiki for
 you — extended with PDF ingestion, automatic metadata, and a visual bookshelf.
@@ -21,7 +24,7 @@ for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](doc
 | Piece | What it does |
 |---|---|
 | **`starter-vault/AGENTS.md`** | The **schema** — configures your LLM agent as a disciplined wiki maintainer (three-layer architecture + ingest/query/lint workflows + synthesis-page conventions). The cross-agent standard; `CLAUDE.md`/`GEMINI.md` point to it. This is the heart of the LLM-wiki pattern. |
-| **`wiki.py`** | Single-file, **stdlib-only** CLI, agent-agnostic: `extract` metadata (DOI→Crossref), `apply` it to notes, `scaffold` draft notes, render `covers`. |
+| **`wiki.py`** | Single-file, **stdlib-only** CLI, agent-agnostic: `init` a vault, `extract` metadata (DOI→Crossref), `apply` it to notes, `scaffold` draft notes, render `covers`. |
 | **`skills/`** | Two [Claude Code](https://claude.com/claude-code) skills — `pdf-metadata-to-json` and `ingest-pdf-reviews` — that package the ingestion workflow for a one-line trigger. Optional; other agents follow `AGENTS.md` directly. |
 | **`starter-vault/`** | A ready-to-open Obsidian vault: `AGENTS.md` schema (+ `CLAUDE.md`/`GEMINI.md` pointers), `Reviews/` (source summaries) + `Synthesis/` (concept pages), `index.md`/`log.md`, Bases enabled, and `Bookshelf.base` (10 views incl. the 📕 PDF shelf). |
 | **`wiki.config.yaml`** | One file for everything topic-specific (project name, focus, folders). |
@@ -37,10 +40,10 @@ for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](doc
 ## Quickstart
 
 ```bash
-git clone <this-repo> research-wiki-kit && cd research-wiki-kit
+git clone https://github.com/hrubiian/obsidian-research-wiki-kit && cd obsidian-research-wiki-kit
 
-# 1. Make your vault from the starter and add the CLI
-cp -r starter-vault ~/my-wiki && cp wiki.py ~/my-wiki/
+# 1. Scaffold a new vault (copies the starter template + the CLI into it)
+python3 wiki.py init ~/my-wiki
 cd ~/my-wiki
 
 # 2. Tell it your topic
@@ -71,9 +74,18 @@ the notes, read each PDF, write the summary in your house style, weave it into t
 Other agents need no install — they follow `AGENTS.md` directly (and can shell out
 to `wiki.py`). See [`docs/how-it-works.md`](docs/how-it-works.md).
 
+> **Honesty note.** Claude Code is the reference implementation (developed and used
+> end-to-end). Other agents are supported *by design* — they read the same
+> `AGENTS.md` and the same `wiki.py` — but each one's exact behavior hasn't been
+> exhaustively tested. If your agent does something odd, the schema is plain
+> markdown you can adjust. Likewise, the Obsidian **Bases** views assume a recent
+> Obsidian (1.9+); if a filtered view (e.g. the 📕 PDF shelf) shows empty, tweak the
+> filter in the Bases UI — the syntax has shifted across Obsidian versions.
+
 ## CLI reference
 
 ```bash
+python3 wiki.py init     <new-vault-dir>
 python3 wiki.py extract  <pdf|dir> [--out meta.json] [--no-crossref]
 python3 wiki.py apply    <meta.json> [--dry-run] [--overwrite] [--fields a,b,c]
 python3 wiki.py scaffold [<pdf|dir>] [--dry-run] [--emit drafts.json] [--no-cover]

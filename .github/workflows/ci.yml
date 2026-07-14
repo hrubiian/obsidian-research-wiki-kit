@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev tools (not needed to *run* wiki.py — only to test/lint it)
+        run: python -m pip install --upgrade pip pytest ruff pyyaml
+
+      - name: Lint (real bugs only)
+        run: ruff check wiki.py
+
+      - name: Byte-compile
+        run: python -m py_compile wiki.py
+
+      - name: Unit tests
+        run: pytest -q
+
+      - name: Validate starter-vault Base, property types, and note frontmatter
+        run: |
+          python - <<'PY'
+          import glob, json, yaml
+          yaml.safe_load(open("starter-vault/Bookshelf.base"))
+          json.load(open("starter-vault/.obsidian/types.json"))
+          for p in glob.glob("starter-vault/**/*.md", recursive=True):
+              t = open(p, encoding="utf-8").read()
+              if t.startswith("---"):
+                  yaml.safe_load(t.split("---", 2)[1])
+          print("starter-vault Base / types / frontmatter all valid")
+          PY
+
+      - name: init smoke test (scaffolds a vault from the template)
+        run: |
+          python3 wiki.py init /tmp/smoke-vault
+          test -f /tmp/smoke-vault/AGENTS.md
+          test -f /tmp/smoke-vault/wiki.py
+          test -f /tmp/smoke-vault/Bookshelf.base

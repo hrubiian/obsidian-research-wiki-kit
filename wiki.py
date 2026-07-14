@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse, datetime, json, os, re, shutil, subprocess, sys
 import urllib.request, urllib.error, urllib.parse
 
+__version__ = "0.3.0"
 TODAY = datetime.date.today().isoformat()
 CROSSREF = "https://api.crossref.org/works/"
 DOI_RE = re.compile(r"10\.\d{4,9}/[-._;()/:A-Za-z0-9]+")
@@ -383,12 +384,36 @@ def scaffold(cfg: dict, path: str, reviews_dir: str, covers_dir: str, use_crossr
 
 
 # --------------------------------------------------------------------------- #
+# init — scaffold a new vault from the bundled starter template
+# --------------------------------------------------------------------------- #
+def cmd_init(target: str) -> None:
+    here = os.path.dirname(os.path.abspath(__file__))
+    template = os.path.join(here, "starter-vault")
+    if not os.path.isdir(template):
+        sys.exit("error: starter-vault template not found next to wiki.py — run `init` "
+                 "from the cloned repo (git clone … && cd … && python3 wiki.py init <path>)")
+    if os.path.exists(target):
+        sys.exit(f"error: {target} already exists — choose a new path")
+    shutil.copytree(template, target)
+    shutil.copy(os.path.join(here, "wiki.py"), os.path.join(target, "wiki.py"))
+    print(f"created vault: {target}")
+    print("next:\n"
+          f"  1. edit {os.path.join(target, 'wiki.config.yaml')}  (project.name / project.focus)\n"
+          f"  2. open {target} in Obsidian\n"
+          "  3. drop PDFs into Library/inbox/, then:  python3 wiki.py scaffold")
+
+
+# --------------------------------------------------------------------------- #
 # CLI
 # --------------------------------------------------------------------------- #
 def main():
     ap = argparse.ArgumentParser(prog="wiki", description=__doc__.splitlines()[0])
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     ap.add_argument("--config", help="path to wiki.config.yaml (default: ./wiki.config.yaml)")
     sub = ap.add_subparsers(dest="cmd", required=True)
+
+    ini = sub.add_parser("init", help="create a new wiki vault from the bundled starter template")
+    ini.add_argument("path", help="directory to create for the new vault (must not exist)")
 
     ex = sub.add_parser("extract", help="PDF(s) -> metadata JSON")
     ex.add_argument("path", nargs="?", help="PDF or folder (default: config paths.intake)")
@@ -408,6 +433,9 @@ def main():
     cv.add_argument("path", nargs="?"); cv.add_argument("--covers-dir")
 
     args = ap.parse_args()
+    if args.cmd == "init":
+        return cmd_init(args.path)
+
     cfg = load_config(args.config)
     if not (shutil.which("pdfinfo") and shutil.which("pdftotext")):
         sys.exit("error: pdfinfo/pdftotext (poppler-utils) not found on PATH")

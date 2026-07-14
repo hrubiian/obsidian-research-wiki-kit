@@ -1,0 +1,6 @@
+# Lint config: focus on real bugs (pyflakes + syntax errors), not stylistic nits.
+# wiki.py deliberately uses a compact single-file style.
+line-length = 120
+
+[lint]
+select = ["E9", "F"]

@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0] — 2026-07-15
+Reliability & onboarding (Tier 1).
+- **`wiki init <path>`** — scaffold a new vault (starter template + CLI) in one
+  command; replaces the manual `cp -r starter-vault && cp wiki.py` step.
+- **Tests + CI** — a `pytest` suite (17 tests: config parsing, DOI handling,
+  slug/YAML, Crossref normalization, no-clobber/dry-run frontmatter merge,
+  scaffold templating) and a GitHub Actions workflow (Python 3.9–3.13, ruff, an
+  `init` smoke test, and starter-vault Base/types/frontmatter validation).
+- `--version`; CI + license badges in the README.
+- Honesty pass: README states Claude Code is the tested reference and other
+  agents are supported by-design-not-exhaustively-tested; flags the Obsidian
+  Bases version/filter caveat.
+
 ## [0.3.0] — 2026-07-14
 Made the kit agent-agnostic (not Claude-only).
 - The vault schema is now **`AGENTS.md`** (the cross-agent standard read by Codex,
