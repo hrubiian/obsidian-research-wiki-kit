@@ -19,6 +19,8 @@ a first-page **cover thumbnail**, and an AI-written summary — all surfaced as 
 sortable, filterable **bookshelf** ([Obsidian Bases](https://help.obsidian.md/bases)) —
 for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](docs/the-llm-wiki-pattern.md).
 
+![The 📕 PDF shelf — an Obsidian Bases card view of source-summary notes, each showing the paper's first-page cover, year, journal, PDF link, and tags.](screenshots/pdf-shelf.png)
+
 ## What's in the box
 
 | Piece | What it does |
