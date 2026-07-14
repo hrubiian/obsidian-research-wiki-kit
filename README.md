@@ -10,24 +10,20 @@ pages that cross-reference each other, flag contradictions, and stay current as
 you add sources. You curate and ask questions; the LLM does the reading,
 summarizing, cross-referencing, and bookkeeping.
 
-> "Obsidian is the IDE; the LLM is the programmer; the wiki is the codebase." — Karpathy
-
 This kit adds the parts the abstract pattern leaves to you: drop a PDF and get a
 note with clean bibliographic frontmatter (from [Crossref](https://www.crossref.org/)),
 a first-page **cover thumbnail**, and an AI-written summary — all surfaced as a
 sortable, filterable **bookshelf** ([Obsidian Bases](https://help.obsidian.md/bases)) —
 for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](docs/the-llm-wiki-pattern.md).
 
-![the PDF shelf: a wall of first-page cover thumbnails]  <!-- add a screenshot here -->
-
 ## What's in the box
 
 | Piece | What it does |
 |---|---|
-| **`starter-vault/CLAUDE.md`** | The **schema** — configures the LLM as a disciplined wiki maintainer (three-layer architecture + ingest/query/lint workflows + synthesis-page conventions). This is the heart of the LLM-wiki pattern. |
-| **`wiki.py`** | Single-file, **stdlib-only** CLI: `extract` metadata (DOI→Crossref), `apply` it to notes, `scaffold` draft notes, render `covers`. |
-| **`skills/`** | Two [Claude Code](https://claude.com/claude-code) skills — `pdf-metadata-to-json` and `ingest-pdf-reviews` — for AI-driven, end-to-end ingestion (scaffold → read the PDF → write the summary → weave into the synthesis). |
-| **`starter-vault/`** | A ready-to-open Obsidian vault: `CLAUDE.md` schema, `Reviews/` (source summaries) + `Synthesis/` (concept pages), `index.md`/`log.md`, Bases enabled, and `Bookshelf.base` (10 views incl. the 📕 PDF shelf). |
+| **`starter-vault/AGENTS.md`** | The **schema** — configures your LLM agent as a disciplined wiki maintainer (three-layer architecture + ingest/query/lint workflows + synthesis-page conventions). The cross-agent standard; `CLAUDE.md`/`GEMINI.md` point to it. This is the heart of the LLM-wiki pattern. |
+| **`wiki.py`** | Single-file, **stdlib-only** CLI, agent-agnostic: `extract` metadata (DOI→Crossref), `apply` it to notes, `scaffold` draft notes, render `covers`. |
+| **`skills/`** | Two [Claude Code](https://claude.com/claude-code) skills — `pdf-metadata-to-json` and `ingest-pdf-reviews` — that package the ingestion workflow for a one-line trigger. Optional; other agents follow `AGENTS.md` directly. |
+| **`starter-vault/`** | A ready-to-open Obsidian vault: `AGENTS.md` schema (+ `CLAUDE.md`/`GEMINI.md` pointers), `Reviews/` (source summaries) + `Synthesis/` (concept pages), `index.md`/`log.md`, Bases enabled, and `Bookshelf.base` (10 views incl. the 📕 PDF shelf). |
 | **`wiki.config.yaml`** | One file for everything topic-specific (project name, focus, folders). |
 
 ## Requirements
@@ -36,7 +32,7 @@ for **any** field. New to the pattern? Read [`docs/the-llm-wiki-pattern.md`](doc
 - **[poppler-utils](https://poppler.freedesktop.org/)** — provides `pdfinfo`,
   `pdftotext`, `pdftoppm`. (`apt install poppler-utils` / `brew install poppler`.)
 - Internet access to `api.crossref.org` (the tool degrades gracefully offline).
-- *Optional:* Claude Code, to use the AI ingestion skills.
+- *Optional:* Claude Code, Codex, Antigravity to use the AI ingestion skills.
 
 ## Quickstart
 
@@ -57,18 +53,23 @@ python3 wiki.py scaffold
 ```
 
 Each scaffolded note has full frontmatter, a cover, and body sections stubbed
-with `<!-- FILL -->`. Fill them by hand, or let Claude Code do it (next section).
+with `<!-- FILL -->`. Fill them by hand, or let your LLM agent do it (next section).
 
-## AI ingestion (optional, with Claude Code)
+## AI ingestion (with any agent)
 
+Point your coding agent — **Claude Code, OpenAI Codex, Google Antigravity, Gemini
+CLI, Cursor, …** — at the vault. Its schema lives in `AGENTS.md` (the cross-agent
+standard; `CLAUDE.md`/`GEMINI.md` point to it), so the agent already knows the
+ingest / query / lint workflows. Say *"ingest the new PDFs"* and it will scaffold
+the notes, read each PDF, write the summary in your house style, weave it into the
+`Synthesis/` pages, and update `index.md`/`log.md`.
+
+**Claude Code** gets a smoother trigger via the packaged skills:
 ```bash
 ./install.sh                     # copies the two skills into ~/.claude/skills
 ```
-
-Then, from your vault: *"ingest the new PDFs"* triggers the `ingest-pdf-reviews`
-skill, which scaffolds the notes and dispatches a subagent per paper to read the
-PDF and write the summary in your wiki's house style, then updates `index.md`
-and `log.md`. See [`docs/how-it-works.md`](docs/how-it-works.md).
+Other agents need no install — they follow `AGENTS.md` directly (and can shell out
+to `wiki.py`). See [`docs/how-it-works.md`](docs/how-it-works.md).
 
 ## CLI reference
 

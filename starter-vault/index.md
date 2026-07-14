@@ -5,7 +5,7 @@ drill into the relevant pages. The LLM updates it on every ingest.
 
 **Sources:** 0 · **Pages:** 2 (examples) · **Last updated:** on first ingest
 
-See `CLAUDE.md` for how this wiki is maintained, and open `Bookshelf.base` for the
+See `AGENTS.md` for how this wiki is maintained, and open `Bookshelf.base` for the
 sortable, cover-image shelf of source summaries.
 
 ## Synthesis (concept / topic pages that compound across sources)
@@ -22,6 +22,6 @@ sortable, cover-image shelf of source summaries.
 
 ## Meta
 
-- `CLAUDE.md` — the schema (how the wiki is maintained)
+- `AGENTS.md` — the schema (how the wiki is maintained)
 - [[log]] — chronological operation log
 - `Bookshelf.base` — the visual bookshelf

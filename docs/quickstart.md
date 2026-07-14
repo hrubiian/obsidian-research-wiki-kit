@@ -32,8 +32,12 @@ python3 wiki.py scaffold              # create notes + covers
 ## 5. Fill the summaries
 Each new note has `<!-- FILL -->` sections. Either:
 - write them yourself, or
-- use Claude Code: run `./install.sh` in the kit, then tell Claude *"ingest the
-  new PDFs"* (the `ingest-pdf-reviews` skill does scaffold → agent-fill → finalize).
+- point your LLM agent at the vault and say *"ingest the new PDFs"*. Its schema
+  (`AGENTS.md`) tells it the whole workflow — scaffold → read each PDF → write the
+  summary → weave into the synthesis → update `index.md`/`log.md`. Works with
+  Claude Code, Codex, Antigravity, Gemini CLI, Cursor, etc.
+  - *Claude Code* gets a one-line trigger via `./install.sh` (packaged skills);
+    other agents need no install.
 
 ## 6. Browse
 Open `~/my-wiki` in Obsidian → open **`Bookshelf.base`** → switch to the

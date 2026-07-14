@@ -35,7 +35,7 @@ couldn't solve — who does the maintenance — handled by the LLM.
 ## The three layers
 - **Raw sources** — immutable source documents (`Library/`). The LLM reads, never edits.
 - **The wiki** — LLM-generated markdown (`Reviews/`, `Synthesis/`, `index.md`, `log.md`).
-- **The schema** — `CLAUDE.md`, the config that makes the LLM a disciplined
+- **The schema** — `AGENTS.md`, the config that makes the LLM a disciplined
   maintainer rather than a generic chatbot. Co-evolved with you over time.
 
 ## Operations
@@ -56,9 +56,9 @@ instantiation specialized for **research literature**:
 | Pattern element | What the kit adds |
 |---|---|
 | Raw sources | **`wiki.py`** auto-derives bibliographic metadata from each PDF (DOI → Crossref) and renders a **page-1 cover** — no manual data entry. |
-| Ingest workflow | The **`ingest-pdf-reviews`** skill scaffolds a source-summary note + cover, then a subagent reads the PDF and writes the body in your house style — including "read it inside." |
+| Ingest workflow | The **ingest workflow** (in `AGENTS.md`; packaged as a Claude Code skill) scaffolds a source-summary note + cover, then the agent reads the PDF and writes the body in your house style — including "read it inside." |
 | Navigating the wiki | `index.md`/`log.md` per the pattern, **plus** an Obsidian **Bases bookshelf** (`Bookshelf.base`) that turns source summaries into a sortable, filterable, cover-image shelf. |
-| The schema | A ready-made generalized **`CLAUDE.md`** with the ingest/query/lint workflows and synthesis-page conventions. |
+| The schema | A ready-made generalized **`AGENTS.md`** with the ingest/query/lint workflows and synthesis-page conventions. |
 
 The result: the compounding synthesis of the LLM-wiki pattern, made friendly to
 PDF sources and browsable at a glance — for any research field.

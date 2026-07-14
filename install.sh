@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 # Install the Claude Code skills for the Obsidian Research Wiki Kit.
+# This is a CONVENIENCE FOR CLAUDE CODE ONLY — it gives a one-line "ingest the new
+# PDFs" trigger. Other agents (Codex, Antigravity, Gemini CLI, Cursor, …) need no
+# install: they read the vault's AGENTS.md, which contains the full workflow.
 # Usage: ./install.sh [skills-dest]   (default: ~/.claude/skills)
 set -euo pipefail
 

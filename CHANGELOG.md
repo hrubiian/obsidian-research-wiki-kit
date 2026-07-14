@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.3.0] — 2026-07-14
+Made the kit agent-agnostic (not Claude-only).
+- The vault schema is now **`AGENTS.md`** (the cross-agent standard read by Codex,
+  Antigravity, Gemini CLI, Cursor, …), with the full ingest/query/lint workflows
+  embedded so any agent can run them via `wiki.py` — no Claude-specific skill
+  required. `CLAUDE.md` (imports it via `@AGENTS.md`) and `GEMINI.md` are thin
+  pointers so agents that look for those filenames still find it.
+- The Claude Code skills remain as an optional one-line-trigger convenience;
+  `install.sh` clarified as Claude-only. README/docs repositioned around "any agent".
+
 ## [0.2.0] — 2026-07-14
 Reshaped around the LLM-wiki pattern (the project's actual center of gravity).
 - Added `starter-vault/CLAUDE.md` — the generalized **schema** that configures the

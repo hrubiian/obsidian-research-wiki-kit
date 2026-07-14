@@ -16,14 +16,14 @@ PDF in Library/inbox/
    │    (frontmatter + Metadata + cover + stubs)   │
    └──────────────────────────────────────────────┘
       │
-      ▼   ingest-pdf-reviews skill  (per-note subagent)
+      ▼   your LLM agent  (per-note; parallel if it supports subagents)
    ┌──────────────────────────────────────────────┐
    │ read the PDF → write Abstract / Key Findings /│
    │ Relevance / Related Pages in the house style, │
    │ set tags, flip status: draft → complete       │
    └──────────────────────────────────────────────┘
       │
-      ▼   the LLM (per CLAUDE.md) — this is the LLM-wiki part
+      ▼   the LLM (per AGENTS.md) — this is the LLM-wiki part
    ┌──────────────────────────────────────────────┐
    │ weave the source into the SYNTHESIS: update   │
    │ Synthesis/ concept pages, flag contradictions,│
@@ -36,7 +36,7 @@ PDF in Library/inbox/
 
 The per-paper note is only step one. What makes this a **wiki** and not a folder
 of summaries is the last step: the LLM integrates each source into the compounding
-`Synthesis/` pages, per the workflows in `CLAUDE.md`. See
+`Synthesis/` pages, per the workflows in `AGENTS.md`. See
 [the LLM-wiki pattern](the-llm-wiki-pattern.md).
 
 ## Why the split
